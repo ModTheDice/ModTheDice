@@ -1,0 +1,3 @@
+<Project>
+  <!-- Intentionally empty to isolate ModTheDice.Installer from root netstandard2.1 mod settings -->
+</Project>

@@ -1,0 +1,117 @@
+name: Build Installer & Release
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    name: Validate Manifests & MCP Server
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Syntax-check MCP server
+        run: python -m py_compile mcp/modthedice_mcp.py
+
+      - name: Validate any JSON files in repository
+        run: |
+          python - << 'EOF'
+          import glob, json
+          files = glob.glob("src/**/*.json", recursive=True)
+          for f in sorted(files):
+              with open(f, "r", encoding="utf-8") as fh:
+                  data = json.load(fh)
+              if f.endswith("mod_manifest.json"):
+                  for req in ("id", "name", "version"):
+                      assert req in data and data[req], f"{f} missing required key '{req}'"
+              print(f"OK: {f}")
+          print(f"Validated {len(files)} JSON file(s).")
+          EOF
+
+  build-installer:
+    name: Build ModTheDice Installer (Windows x64)
+    runs-on: windows-latest
+    needs: validate
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Publish Standalone Installer (Self-Contained, zero runtime needed)
+        shell: pwsh
+        run: |
+          dotnet publish src/ModTheDice.Installer/ModTheDice.Installer.csproj `
+            -c Release -r win-x64 `
+            -p:PublishSingleFile=true `
+            -p:SelfContained=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -o dist/standalone
+          Copy-Item dist/standalone/ModTheDice-Installer.exe dist/ModTheDice-Installer-win-x64-standalone.exe -Force
+
+      - name: Publish Lightweight Installer (Framework-Dependent)
+        shell: pwsh
+        run: |
+          dotnet publish src/ModTheDice.Installer/ModTheDice.Installer.csproj `
+            -c Release -r win-x64 `
+            -p:PublishSingleFile=true `
+            -p:SelfContained=false `
+            -p:EnableCompressionInSingleFile=false `
+            -o dist/lite
+          Copy-Item dist/lite/ModTheDice-Installer.exe dist/ModTheDice-Installer-win-x64.exe -Force
+
+      - name: Optional — Build Core & Official Mods Payload (if DICEOMANCER_MANAGED_ZIP_B64 secret configured)
+        shell: pwsh
+        env:
+          MANAGED_B64: ${{ secrets.DICEOMANCER_MANAGED_ZIP_B64 }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:MANAGED_B64)) {
+            Write-Host "DICEOMANCER_MANAGED_ZIP_B64 secret not set — skipping game-dependent mod payload compilation."
+            exit 0
+          }
+          $fakeGame = Join-Path $env:RUNNER_TEMP "DiceomancerRef"
+          $managedDir = Join-Path $fakeGame "Diceomancer_Data\Managed"
+          New-Item -ItemType Directory -Force -Path $managedDir | Out-Null
+          $zipPath = Join-Path $env:RUNNER_TEMP "managed.zip"
+          [IO.File]::WriteAllBytes($zipPath, [Convert]::FromBase64String($env:MANAGED_B64))
+          Expand-Archive -Path $zipPath -DestinationPath $managedDir -Force
+          ./scripts/setup-bepinex.ps1 -GameDir $fakeGame
+          ./scripts/package-release.ps1 -GameDir $fakeGame -OutputDir dist
+
+      - name: Upload Installer Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ModTheDice-Installer-win-x64
+          path: |
+            dist/ModTheDice-Installer-win-x64-standalone.exe
+            dist/ModTheDice-Installer-win-x64.exe
+            dist/ModTheDice-Payload.zip
+          if-no-files-found: ignore
+
+      - name: Attach Artifacts to GitHub Release on Tag Push
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/ModTheDice-Installer-win-x64-standalone.exe
+            dist/ModTheDice-Installer-win-x64.exe
+            dist/ModTheDice-Payload.zip

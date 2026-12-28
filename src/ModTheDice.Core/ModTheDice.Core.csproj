@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ModTheDice.Core</AssemblyName>
+    <RootNamespace>ModTheDice</RootNamespace>
+    <Version>0.2.2</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Runtime / BCL matching Unity 2022.3 MonoBleedingEdge -->
+    <Reference Include="$(ManagedDir)\netstandard.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\mscorlib.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\System.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\System.Core.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\System.Net.Http.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\System.IO.Compression.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\System.IO.Compression.FileSystem.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\System.Runtime.Serialization.dll" Private="false" />
+
+    <!-- BepInEx 5 & HarmonyX -->
+    <Reference Include="$(BepInExDir)\BepInEx.dll" Private="false" />
+    <Reference Include="$(BepInExDir)\0Harmony.dll" Private="false" />
+
+    <!-- Game & Unity Engine Assemblies -->
+    <Reference Include="$(ManagedDir)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UniTask.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\Sirenix.Serialization.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\Unity.Localization.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\Unity.ResourceManager.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.AssetBundleModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.ImageConversionModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.UI.dll" Private="false" />
+  </ItemGroup>
+</Project>

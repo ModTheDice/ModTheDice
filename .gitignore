@@ -1,0 +1,29 @@
+# Build outputs
+bin/
+obj/
+dist/
+out/
+artifacts/
+
+# Local third-party / game binaries (never commit game DLLs or BepInEx archives)
+libs/
+*.nupkg
+*.snupkg
+
+# IDE & Editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+
+# Python / MCP cache
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log

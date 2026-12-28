@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>ModTheDice-Installer</AssemblyName>
+    <RootNamespace>ModTheDice.Installer</RootNamespace>
+    <Version>0.2.2</Version>
+    <Product>ModTheDice Installer (Olympus-style ModLoader Manager)</Product>
+    <Authors>ModTheDice</Authors>
+    <Description>Auto-detects DICEOMANCER and installs/updates/uninstalls BepInEx, ModTheDice Core, and official mods.</Description>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+</Project>
